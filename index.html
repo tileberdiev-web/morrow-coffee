@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morrow — Coffee bar & roastery</title>
+<meta name="description" content="Morrow is a small coffee bar. Beans roasted on Mondays, milk from one farm, spices ground every morning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16100C; --bg2:#1E1611; --card:#241A14; --line:rgba(244,232,216,.1);
+  --cream:#F4E8D8; --muted:#A8968A; --accent:#E0703A; --accent2:#F0A96B;
+  --sans:"Bricolage Grotesque",system-ui,sans-serif; --script:"Instrument Serif",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:17px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1200px,90vw);margin:0 auto}
+h1,h2,h3{font-weight:700;letter-spacing:-.035em;line-height:.98}
+.script{font-family:var(--script);font-style:italic;font-weight:400;color:var(--accent2);letter-spacing:-.01em;position:relative;white-space:nowrap}
+.script.u::after{content:"";position:absolute;left:4%;right:2%;bottom:.02em;height:.09em;border-radius:9px;background:var(--accent);transform:rotate(-1.5deg)}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted);background:rgba(255,255,255,.02)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:8px 8px 8px 24px;border-radius:99px;background:var(--accent);color:#1a0f09;font-weight:600;font-size:16px;transition:transform .25s,background .25s}
+.btn i{width:38px;height:38px;border-radius:50%;background:#1a0f09;color:var(--cream);display:grid;place-items:center;font-style:normal;transition:transform .3s}
+.btn:hover{background:var(--accent2)}
+.btn:hover i{transform:rotate(-45deg)}
+
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+
+/* custom cursor (mouse only): a whipped-cream can; hold and drag to pipe cream */
+.cream-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
+.can{position:fixed;left:0;top:0;width:26px;height:60px;margin-left:-13px;pointer-events:none;z-index:200;transform-origin:50% 0}
+.can svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.can .cap{transition:transform .12s}
+.can.down .cap{transform:translateY(2px)}
+.can-hint{position:fixed;left:0;top:0;pointer-events:none;z-index:201;font-size:12px;font-weight:500;padding:6px 11px;border-radius:99px;background:var(--cream);color:#1a0f09;white-space:nowrap;opacity:0;transform:translate(26px,18px)}
+html.drawing,html.drawing *{user-select:none;-webkit-user-select:none}
+html.has-cursor,html.has-cursor *{cursor:none!important}
+@media (pointer:coarse){.can,.can-hint,.cream-canvas{display:none}}
+
+/* nav */
+nav{position:fixed;top:16px;left:0;right:0;z-index:60}
+nav .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 20px;border-radius:99px;background:rgba(30,22,17,.6);backdrop-filter:blur(14px);border:1px solid var(--line)}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em;display:flex;align-items:center;gap:9px}
+.logo b{width:26px;height:26px;border-radius:50%;background:var(--cream);position:relative}
+.logo b::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--accent)}
+nav ul{display:flex;gap:6px;list-style:none;padding:4px;border-radius:99px;background:rgba(255,255,255,.03)}
+nav ul a{display:block;padding:8px 16px;border-radius:99px;font-size:14px;color:var(--muted);transition:.2s}
+nav ul a:hover{color:var(--cream);background:rgba(255,255,255,.06)}
+/* "Order ahead": a cup that fills on hover, a live wait time, and a slight magnetic pull */
+nav .order{position:relative;display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:99px;background:var(--accent);color:#1a0f09;font-weight:600;font-size:14px;overflow:hidden;will-change:transform;transition:background .3s}
+nav .order::before{content:"";position:absolute;inset:0;background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .3s}
+nav .order:hover::before{opacity:1}
+nav .order > *{position:relative}
+.order .cupico{width:20px;height:22px;display:block}
+.order .cupico .liquid{transform:translateY(16px);transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.order:hover .cupico .liquid{transform:translateY(4px)}
+.order .cupico .wave{animation:wave 1.2s linear infinite}
+@keyframes wave{to{transform:translateX(-12px)}}
+.order .cupico .steam{opacity:0;transition:opacity .4s .4s}
+.order:hover .cupico .steam{opacity:1}
+.order .cupico .steam path{animation:steam 1.6s ease-in-out infinite}
+.order .cupico .steam path:nth-child(2){animation-delay:.5s}
+@keyframes steam{0%{transform:translateY(2px);opacity:0}50%{opacity:1}100%{transform:translateY(-3px);opacity:0}}
+.order .eta{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;background:#1a0f09;color:var(--cream);font-size:12px;font-weight:500;min-width:72px;justify-content:center}
+.order .eta i{width:6px;height:6px;border-radius:50%;background:#6FCF7F;animation:ping 1.8s infinite}
+.order .eta b{display:inline-block;font-weight:600}
+nav .order{white-space:nowrap}
+@media (max-width:560px){.order .eta{display:none} nav .order{padding:9px 16px 9px 12px}}
+
+/* travelling cup */
+.cup-track{position:fixed;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+.cup{width:600px;height:600px;position:relative;will-change:transform}
+.cup img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55))}
+.slot{aspect-ratio:1/1;position:relative}
+.slot .fallback{display:none;width:100%}
+.static .slot .fallback{display:block}
+.static .cup-track{display:none}
+
+section{position:relative}
+.panel{min-height:100vh;padding:130px 0 90px;display:flex;align-items:center}
+
+/* hero */
+.hero{height:100vh;min-height:640px;padding:88px 0 0;overflow:hidden;flex-direction:column;align-items:center;justify-content:flex-start;
+  background:radial-gradient(60% 50% at 50% 100%,rgba(224,112,58,.18),transparent 70%)}
+.hero .wrap{text-align:center;position:relative;z-index:3}
+.hero h1{font-size:clamp(40px,min(6.2vw,9.2vh),100px);margin:12px 0 12px}
+.hero p{max-width:580px;margin:0 auto 18px;color:var(--muted);font-size:17px}
+.hero .slot{flex:none;width:min(780px,118vw);margin-top:clamp(14px,3vh,30px)}
+.floaters{position:absolute;inset:0;pointer-events:none;z-index:2}
+.floater{position:absolute;width:var(--s);will-change:transform;filter:drop-shadow(0 18px 18px rgba(0,0,0,.5))}
+.floater img{width:100%}
+.switch{position:relative;margin:0 auto;width:min(420px,90vw);display:flex;justify-content:space-between;align-items:center;z-index:30}
+.switch button.arr{width:52px;height:52px;border-radius:50%;background:rgba(30,22,17,.7);backdrop-filter:blur(10px);border:1px solid var(--line);font-size:20px;transition:.2s}
+.switch button.arr:hover{background:var(--accent);color:#1a0f09}
+.switch .mid{display:flex;flex-direction:column;align-items:center;gap:12px}
+.now{padding:9px 18px;border-radius:99px;background:rgba(22,16,12,.75);backdrop-filter:blur(10px);border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap}
+.dots{display:flex;gap:6px}
+.dots i{width:18px;height:3px;border-radius:3px;background:rgba(244,232,216,.2);transition:.3s}
+.dots i.on{background:var(--accent);width:28px}
+
+/* story */
+.story .wrap{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}
+.plate{position:relative;width:min(500px,100%)}
+.plate::before{content:"";position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b201a,#0f0a08 72%);box-shadow:inset 0 0 0 1px var(--line),0 40px 80px rgba(0,0,0,.5)}
+.badge{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:-17%;z-index:25;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.story h2,.inside h2,.menu h2,.visit h2{font-size:clamp(40px,5.4vw,76px);margin:20px 0 24px}
+.story p{color:var(--muted);max-width:500px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+.stats b{display:block;font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.stats span{font-size:14px;color:var(--muted)}
+
+/* inside */
+.inside{background:linear-gradient(var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))}
+.inside .wrap{text-align:center}
+.inside .lead{color:var(--muted);max-width:460px;margin:0 auto 50px}
+.inside-grid{display:grid;grid-template-columns:1fr 360px 1fr;gap:40px;align-items:center}
+.inside .slot{width:100%}
+.inside .ring{position:absolute;inset:-6%;border-radius:50%;border:1px dashed rgba(244,232,216,.15);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.inside-grid{position:relative}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:rgba(240,169,107,.45);stroke-width:1.5;stroke-dasharray:4 6;stroke-dashoffset:calc(var(--flow,0) * 1px)}
+.links circle{fill:var(--accent)}
+.feat{display:grid;gap:70px;position:relative;z-index:2}
+.feat > div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px}
+.feat img{width:64px;height:64px;object-fit:contain;margin-bottom:14px;padding:10px;border-radius:50%;background:var(--card);border:1px solid var(--line);transition:.3s}
+.feat h3{font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.feat p{font-size:15px;color:var(--muted);max-width:260px}
+
+/* menu */
+.menu{padding:140px 0 120px}
+.menu .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;margin-bottom:50px}
+.menu .head p{max-width:380px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{border-radius:26px;background:var(--card);border:1px solid var(--line);padding:16px 16px 20px;transition:border-color .3s,transform .3s;cursor:pointer}
+.card:hover{border-color:rgba(224,112,58,.5)}
+.card.main{border-color:rgba(224,112,58,.55);box-shadow:0 0 0 4px rgba(224,112,58,.08);cursor:default}
+.card .pic{position:relative;border-radius:18px;background:radial-gradient(circle at 50% 45%,#2d221b,#140e0b 75%);aspect-ratio:1/1;display:grid;place-items:center;margin-bottom:18px}
+.card .pic img.drink{width:86%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic img.drink{transform:rotate(35deg) scale(1.04)}
+.size{display:inline-flex;padding:3px;border-radius:99px;background:rgba(244,232,216,.06);margin:0 0 16px}
+.size button{padding:5px 12px;border-radius:99px;font-size:12px;color:var(--muted);transition:.2s}
+.size button.on{background:var(--cream);color:#1a0f09}
+.card .pic .slot{width:86%}
+.card .pill{position:absolute;top:10px;left:10px;font-size:12px;padding:5px 11px;border-radius:99px;background:var(--accent);color:#1a0f09;font-weight:600;z-index:25}
+.card h3{font-size:24px;letter-spacing:-.02em}
+.card p{font-size:14px;color:var(--muted);margin:6px 0 14px;min-height:44px}
+.card .row{display:flex;justify-content:space-between;align-items:center}
+.card .price{font-size:24px;font-weight:700}
+.card .price small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.card .add{padding:10px 16px;border-radius:99px;background:rgba(244,232,216,.08);font-size:14px;font-weight:500;transition:.2s}
+.card .add:hover,.card.main .add{background:var(--accent);color:#1a0f09}
+
+/* reviews */
+.reviews{padding:40px 0 140px;position:relative;z-index:30;background:var(--bg)}
+.reviews .head{text-align:center;margin-bottom:60px}
+.reviews h2{font-size:clamp(40px,5.4vw,76px);margin:20px 0 0}
+.receipts{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start;max-width:1040px;margin:0 auto}
+.receipt{background:#F3EBDD;color:#2a1d16;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;padding:28px 26px 34px;position:relative;
+  filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));transition:transform .4s cubic-bezier(.2,.8,.2,1);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat}
+.receipt-wrap{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.receipts > :nth-child(1) .receipt-wrap{transform:rotate(-3deg)}
+.receipts > :nth-child(2) .receipt-wrap{transform:rotate(1.5deg) translateY(30px)}
+.receipts > :nth-child(3) .receipt-wrap{transform:rotate(-1deg)}
+.receipt-wrap:hover{transform:rotate(0) translateY(-6px)}
+.receipt .top{text-align:center;font-weight:500;letter-spacing:.2em;font-size:12px;padding-bottom:14px;border-bottom:1px dashed rgba(42,29,22,.35);margin-bottom:16px}
+.receipt .top small{display:block;letter-spacing:.05em;opacity:.6;font-weight:400;margin-top:4px}
+.receipt q{display:block;quotes:none;font-size:15px;margin-bottom:18px}
+.receipt .line{display:flex;justify-content:space-between;border-top:1px dashed rgba(42,29,22,.35);padding-top:12px;font-size:12px;opacity:.75}
+.receipt .who{margin-top:14px;font-weight:500}
+.receipt .who small{display:block;font-weight:400;opacity:.6}
+.receipt .stamp{position:absolute;right:18px;bottom:42px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(224,112,58,.7);color:rgba(224,112,58,.85);display:grid;place-items:center;font-size:10px;font-weight:500;letter-spacing:.08em;text-align:center;line-height:1.2;transform:rotate(-14deg)}
+
+/* visit */
+.visit{padding:0 0 120px;position:relative;z-index:30;background:var(--bg)}
+.visit .box{border-radius:36px;background:var(--card);border:1px solid var(--line);padding:22px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;overflow:hidden}
+.visit .info{padding:38px 10px 30px 34px}
+.visit h2{margin:18px 0 16px}
+.visit p{max-width:440px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border-radius:99px;background:rgba(244,232,216,.05);border:1px solid var(--line);font-size:14px}
+.status i{width:8px;height:8px;border-radius:50%;background:#6FCF7F;box-shadow:0 0 0 0 rgba(111,207,127,.6);animation:ping 1.8s infinite}
+.status.closed i{background:#C9705A;animation:none}
+.status span{color:var(--muted)}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(111,207,127,0)}100%{box-shadow:0 0 0 0 rgba(111,207,127,0)}}
+.hours{list-style:none;margin:28px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;max-width:460px;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.hours li{display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;color:var(--muted)}
+.hours li.today{background:rgba(224,112,58,.14);color:var(--cream)}
+.hours li.today b{color:var(--accent2)}
+.hours b{font-weight:500}
+.addr{display:flex;gap:34px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--line)}
+.addr small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px}
+.addr b{font-weight:500}
+.map{position:relative;border-radius:24px;overflow:hidden;min-height:420px}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.m-label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;fill:#1a0f09;opacity:.55}
+.pulse{transform-origin:center;transform-box:fill-box;animation:pulse 2s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.35}to{transform:scale(3.2);opacity:0}}
+.m-pin{position:absolute;left:50%;top:49%;transform:translate(-50%,-150%);white-space:nowrap;background:#1a0f09;color:var(--cream);font-size:13px;font-weight:500;padding:7px 13px;border-radius:99px}
+.m-pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1a0f09}
+
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px;position:relative;z-index:30;background:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer .credit{display:flex;align-items:center;gap:10px;color:var(--cream)}
+footer .credit b{padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-weight:500;letter-spacing:-.01em}
+
+.rv{opacity:0;transform:translateY(30px)}
+.static .rv{opacity:1;transform:none}
+
+@media (max-width:900px){
+  nav ul{display:none}
+  .hero{padding-top:96px}
+  .hero p{font-size:16px}
+  .hero .slot{width:125vw}
+  .story .wrap,.inside-grid{grid-template-columns:1fr;gap:40px}
+  .plate{width:min(330px,76vw);margin:0 auto}
+  .inside-grid .slot{width:min(260px,64vw);margin:0 auto;order:-1}
+  .feat{gap:34px}
+  .cards{grid-template-columns:1fr 1fr;gap:12px}
+  .card{padding:10px 10px 14px;border-radius:20px}
+  .card h3{font-size:19px}
+  .card p{display:none}
+  .card .row{flex-direction:column;align-items:flex-start;gap:10px}
+  .visit .box{grid-template-columns:1fr;padding:14px;gap:10px}
+  .visit .info{padding:24px 14px 10px}
+  .hours{grid-template-columns:1fr}
+  .map{min-height:320px}
+  .links{display:none}
+  .receipts{grid-template-columns:1fr;gap:26px;max-width:380px}
+  .receipts > :nth-child(2) .receipt-wrap{transform:rotate(1.5deg)}
+  .size{margin-bottom:10px}
+  .stats b{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){.inside .ring{animation:none}}
+</style>
+</head>
+<body>
+
+<canvas class="cream-canvas" id="cream" aria-hidden="true"></canvas>
+<div class="can" id="can" aria-hidden="true">
+  <svg viewBox="0 0 26 60">
+    <defs>
+      <linearGradient id="canG" x1="0" x2="1"><stop offset="0" stop-color="#7d766f"/><stop offset=".3" stop-color="#cfc9c1"/><stop offset=".55" stop-color="#a9a29a"/><stop offset="1" stop-color="#5f5953"/></linearGradient>
+      <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#9c8c7a"/><stop offset=".4" stop-color="#d8cbb9"/><stop offset="1" stop-color="#857563"/></linearGradient>
+    </defs>
+    <path d="M11.2 0h3.6l1 8h-5.6z" fill="#e9e0d3" stroke="#1a0f09" stroke-opacity=".3" stroke-width=".6"/>
+    <g class="cap"><rect x="7.5" y="7.5" width="11" height="6" rx="2" fill="url(#capG)"/></g>
+    <path d="M4 19c0-4.2 4-6 9-6s9 1.8 9 6z" fill="#8f8880"/>
+    <rect x="4" y="18.5" width="18" height="40" rx="4" fill="url(#canG)"/>
+    <rect x="4" y="27" width="18" height="20" fill="#2b1f18"/>
+    <rect x="4" y="27" width="18" height="20" fill="url(#canG)" opacity=".18"/>
+    <path d="M8.5 37.5c1.5-3 3-3 4.5-1.5s3 1.5 4.5-1.5" fill="none" stroke="#e9e0d3" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+    <rect x="4" y="27.6" width="18" height=".6" fill="#c9b8a3" opacity=".6"/><rect x="4" y="45.8" width="18" height=".6" fill="#c9b8a3" opacity=".6"/>
+    <rect x="6.5" y="20" width="1.6" height="36" rx=".8" fill="#fff" opacity=".35"/>
+  </svg>
+</div>
+<div class="can-hint" id="canHint">Hold &amp; drag for cream</div>
+
+<nav><div class="wrap bar">
+  <a href="#top" class="logo"><b></b>Morrow</a>
+  <ul><li><a href="#story">Our story</a></li><li><a href="#inside">What's inside</a></li><li><a href="#menu">Menu</a></li><li><a href="#visit">Visit</a></li></ul>
+  <a href="#menu" class="order" id="order">
+    <svg class="cupico" viewBox="0 0 20 22" aria-hidden="true">
+      <defs><clipPath id="cupClip"><path d="M3 6h11l-1.3 12.2a2 2 0 0 1-2 1.8H6.3a2 2 0 0 1-2-1.8z"/></clipPath></defs>
+      <g clip-path="url(#cupClip)"><g class="liquid"><path class="wave" fill="#3a2418" d="M0 2 q3 -2 6 0 t6 0 t6 0 t6 0 t6 0 V30 H0z"/></g></g>
+      <path d="M3 6h11l-1.3 12.2a2 2 0 0 1-2 1.8H6.3a2 2 0 0 1-2-1.8z" fill="none" stroke="#1a0f09" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 8.5h1.6a2 2 0 0 1 0 4H13.6" fill="none" stroke="#1a0f09" stroke-width="1.6"/>
+      <g class="steam" fill="none" stroke="#1a0f09" stroke-width="1.2" stroke-linecap="round"><path d="M7 3.5c-.8-.8.8-1.6 0-2.5"/><path d="M10.5 3.5c-.8-.8.8-1.6 0-2.5"/></g>
+    </svg>
+    <span>Order ahead</span>
+    <span class="eta" title="Current wait at the bar"><i></i><b id="eta">~4 min</b></span>
+  </a>
+</div></nav>
+
+<div class="cup-track" id="track" aria-hidden="true"><div class="cup" id="cup"></div></div>
+
+<section class="panel hero" id="top" data-stop>
+  <div class="floaters" id="floaters" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="tag rv">Open daily from 7:30</span>
+    <h1 class="rv">Your morning,<br>made <span class="script u">properly</span></h1>
+    <p class="rv">Beans we roast on Mondays, milk from one farm, spices we grind every morning. Pick a cup, we will take it from there.</p>
+    <div class="switch">
+      <button class="arr" id="prev" aria-label="Previous drink">←</button>
+      <div class="mid"><span class="now" id="now">Rosetta latte</span><span class="dots" id="dots"></span></div>
+      <button class="arr" id="next" aria-label="Next drink">→</button>
+    </div>
+  </div>
+  <div class="slot" data-slot><img class="fallback" src="img/latte.webp" alt="Latte with rosetta art, top view"></div>
+</section>
+
+<section class="panel story" id="story" data-stop>
+  <div class="wrap">
+    <div class="plate">
+      <div class="slot" data-slot><img class="fallback" src="img/latte.webp" alt=""></div>
+      <span class="badge">Pulled at 93°C, 28 seconds</span>
+    </div>
+    <div>
+      <span class="tag rv">Our story</span>
+      <h2 class="rv">One machine,<br>one <span class="script">stubborn</span> idea</h2>
+      <p class="rv">We opened in 2019 with a two-group espresso machine and a rule: no cup leaves the bar unless we would drink it ourselves. We still weigh every shot and still steam milk to order, one jug per cup.</p>
+      <div class="stats rv">
+        <div><b>18 g</b><span>in every double</span></div>
+        <div><b>7 yrs</b><span>same machine</span></div>
+        <div><b>4 min</b><span>average wait</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel inside" id="inside" data-stop>
+  <div class="wrap">
+    <span class="tag rv">What's inside</span>
+    <h2 class="rv">Only <span class="script u">real</span> things go in</h2>
+    <p class="lead rv">No syrups from a pump bottle. Four promises behind every cup on the menu.</p>
+    <div class="inside-grid" id="insideGrid">
+      <svg class="links" id="links" aria-hidden="true"></svg>
+      <div class="feat">
+        <div class="rv"><img src="img/ing1.webp" alt=""><h3>Beans from one farm</h3><p>Brazil Cerrado this season, roasted in-house every Monday.</p></div>
+        <div class="rv"><img src="img/ing2.webp" alt=""><h3>Whole spices</h3><p>Cinnamon and cardamom ground each morning, never from a jar.</p></div>
+      </div>
+      <div class="slot" data-slot><div class="ring"></div><img class="fallback" src="img/latte.webp" alt=""></div>
+      <div class="feat">
+        <div class="rv"><img src="img/ing4.webp" alt=""><h3>Ceremonial matcha</h3><p>Stone-ground in Uji and whisked by hand for every order.</p></div>
+        <div class="rv"><img src="img/ing5.webp" alt=""><h3>70% dark chocolate</h3><p>Melted into the mocha instead of cocoa powder.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="menu" id="menu" data-stop>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="tag rv">Menu</span><h2 class="rv">Pick your <span class="script">cup</span></h2></div>
+      <p class="rv">Oat, almond or whole milk at no extra cost. Tap a drink to pour it into your cup.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="head"><span class="tag rv">Regulars</span><h2 class="rv">Straight from the <span class="script">receipt</span></h2></div>
+    <div class="receipts">
+      <div class="rv"><div class="receipt-wrap"><article class="receipt">
+        <div class="top">MORROW COFFEE BAR<small>Table 3 · 08:12</small></div>
+        <q>I come in for the matcha and stay for the quiet. The barista remembers I like it less sweet. Every single time.</q>
+        <div class="line"><span>1 × Matcha latte 12oz</span><span>$6.10</span></div>
+        <div class="who">Aizada K.<small>comes in every weekday</small></div>
+      </article></div></div>
+      <div class="rv"><div class="receipt-wrap"><article class="receipt">
+        <div class="top">MORROW COFFEE BAR<small>Bar seat · 07:41</small></div>
+        <q>Best flat white I have had outside Melbourne. They weigh the shot in front of you, which I find oddly calming.</q>
+        <div class="line"><span>1 × Rosetta latte 8oz</span><span>$4.80</span></div>
+        <div class="who">Daniel R.<small>in town for work, came back 4 times</small></div><span class="stamp">5 / 5<br>REGULAR</span>
+      </article></div></div>
+      <div class="rv"><div class="receipt-wrap"><article class="receipt">
+        <div class="top">MORROW COFFEE BAR<small>Window · 16:05</small></div>
+        <q>The mocha tastes like actual chocolate, not syrup. My kids now ask for “the coffee place with the orange door”.</q>
+        <div class="line"><span>2 × Dark mocha 12oz</span><span>$11.80</span></div>
+        <div class="who">Timur S.<small>Saturday regular</small></div>
+      </article></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap"><div class="box">
+    <div class="info">
+      <span class="status rv" id="status"><i></i><b>Open now</b><span></span></span>
+      <h2 class="rv">Come by for a <span class="script">proper</span> cup</h2>
+      <p class="rv">Eight seats, one long bar and a window onto the boulevard. Laptops welcome before noon.</p>
+      <ul class="hours rv" id="hours"></ul>
+      <div class="addr rv"><div><small>Address</small><b>Erkindik Boulevard, Bishkek</b></div><div><small>Phone</small><b>+996 (555) 00-00-00</b></div></div>
+    </div>
+    <div class="map rv">
+      <svg class="map-svg" viewBox="0 0 500 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stylised map: Morrow on Erkindik Boulevard, next to the park">
+          <rect width="500" height="480" fill="#E0703A"/>
+          <g fill="#D4652F"><rect x="20" y="20" width="80" height="80" rx="10"/><rect x="20" y="110" width="80" height="80" rx="10"/><rect x="20" y="200" width="80" height="80" rx="10"/><rect x="20" y="290" width="80" height="80" rx="10"/><rect x="20" y="380" width="80" height="80" rx="10"/><rect x="110" y="20" width="80" height="80" rx="10"/><rect x="110" y="110" width="80" height="80" rx="10"/><rect x="110" y="200" width="80" height="80" rx="10"/><rect x="110" y="290" width="80" height="80" rx="10"/><rect x="110" y="380" width="80" height="80" rx="10"/><rect x="310" y="20" width="80" height="80" rx="10"/><rect x="310" y="110" width="80" height="80" rx="10"/><rect x="310" y="200" width="80" height="80" rx="10"/><rect x="400" y="20" width="80" height="80" rx="10"/><rect x="400" y="110" width="80" height="80" rx="10"/><rect x="400" y="200" width="80" height="80" rx="10"/></g>
+          <rect x="200" y="0" width="100" height="480" fill="#C95C2B"/>
+          <g fill="#1a0f09" opacity=".22"><circle cx="238" cy="34" r="5"/><circle cx="262" cy="60" r="5"/><circle cx="238" cy="86" r="5"/><circle cx="262" cy="112" r="5"/><circle cx="238" cy="138" r="5"/><circle cx="262" cy="164" r="5"/><circle cx="238" cy="190" r="5"/><circle cx="262" cy="216" r="5"/><circle cx="238" cy="242" r="5"/><circle cx="262" cy="268" r="5"/><circle cx="238" cy="294" r="5"/><circle cx="262" cy="320" r="5"/><circle cx="238" cy="346" r="5"/><circle cx="262" cy="372" r="5"/><circle cx="238" cy="398" r="5"/><circle cx="262" cy="424" r="5"/><circle cx="238" cy="450" r="5"/></g>
+          <rect x="310" y="290" width="170" height="170" rx="14" fill="#BF5628"/>
+          <g fill="#1a0f09" opacity=".2"><circle cx="340" cy="320" r="16"/><circle cx="380" cy="345" r="20"/><circle cx="430" cy="318" r="14"/><circle cx="455" cy="360" r="18"/><circle cx="335" cy="400" r="18"/><circle cx="395" cy="415" r="22"/><circle cx="450" cy="430" r="15"/><circle cx="420" cy="385" r="10"/></g>
+          <text x="395" y="470" text-anchor="middle" class="m-label">PARK</text>
+          <text transform="translate(282 380) rotate(-90)" class="m-label">ERKINDIK BLVD</text>
+          <g class="m-north" transform="translate(462 40)"><circle r="18" fill="none" stroke="#1a0f09" stroke-opacity=".35"/><text y="5" text-anchor="middle" class="m-label">N</text></g>
+          <g transform="translate(250 236)">
+            <circle class="pulse" r="18" fill="#1a0f09" opacity=".25"/>
+            <circle r="13" fill="#1a0f09"/><circle r="5" fill="#F4E8D8"/>
+          </g>
+        </svg>
+      <span class="m-pin">Morrow · 2 min to the park</span>
+    </div>
+  </div></div>
+</section>
+
+<footer><div class="wrap">
+  <span>© 2026 Morrow Coffee Bar · concept site, the café is fictional</span>
+  <span class="credit">Design &amp; development by <b>Erbol Tileberdiev</b></span>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+const DRINKS = [
+  {name:'Rosetta latte', desc:'Double shot, silky whole milk, poured into a rosetta.', price:[4.80, 5.50], img:'img/latte.webp', ing:'img/ing1.webp'},
+  {name:'Cinnamon cappuccino', desc:'Thick foam with cinnamon we grind that morning.', price:[4.60, 5.30], img:'img/cappuccino.webp', ing:'img/ing2.webp'},
+  {name:'Matcha latte', desc:'Ceremonial-grade matcha, whisked by hand.', price:[5.40, 6.10], img:'img/matcha.webp', ing:'img/ing4.webp'},
+  {name:'Dark mocha', desc:'Espresso and melted 70% chocolate, no syrup.', price:[5.20, 5.90], img:'img/mocha.webp', ing:'img/ing5.webp'},
+];
+let cur = 0;
+const size = DRINKS.map(() => 0); // 0 = 8 oz, 1 = 12 oz
+
+// menu cards: the first card is the empty spot the cup lands in, the rest show the other drinks
+const cards = document.getElementById('cards');
+function renderCards(){
+  const order = [cur, ...DRINKS.map((_,i)=>i).filter(i=>i!==cur)];
+  cards.innerHTML = order.map((i,k) => {
+    const d = DRINKS[i];
+    const pic = k === 0
+      ? `<span class="pill">In your cup</span><div class="slot" data-slot id="menuSlot"><img class="fallback" src="${d.img}" alt=""></div>`
+      : `<img class="drink" src="${d.img}" alt="${d.name}, top view" loading="lazy">`;
+    return `<article class="card ${k===0?'main':''}" data-i="${i}"><div class="pic">${pic}</div>
+      <h3>${d.name}</h3><p>${d.desc}</p>
+      <div class="size">${['8 oz','12 oz'].map((t,z)=>`<button data-size="${z}" class="${size[i]===z?'on':''}">${t}</button>`).join('')}</div>
+      <div class="row"><span class="price">$${d.price[size[i]].toFixed(2)}</span><button class="add">${k===0?'In your cup ✓':'Pour this'}</button></div></article>`;
+  }).join('');
+}
+renderCards();
+
+// opening hours with today highlighted and a live open/closed badge (Bishkek time)
+(function(){
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const hrs = d => d < 5 ? [7.5, 18] : [8.5, 16];
+  const fmt = h => `${Math.floor(h)}:${h % 1 ? '30' : '00'}`;
+  const parts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Bishkek', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date());
+  const get = t => parts.find(p => p.type === t).value;
+  const today = days.indexOf(get('weekday')), now = +get('hour') + get('minute') / 60;
+  document.getElementById('hours').innerHTML = days.map((d, i) => `<li class="${i === today ? 'today' : ''}"><b>${d}</b><span>${fmt(hrs(i)[0])} – ${fmt(hrs(i)[1])}</span></li>`).join('');
+  const [o, c] = hrs(today), st = document.getElementById('status');
+  if (now >= o && now < c) st.querySelector('span').textContent = `· closes at ${fmt(c)}`;
+  else {
+    st.classList.add('closed'); st.querySelector('b').textContent = 'Closed now';
+    const next = now < o ? today : (today + 1) % 7;
+    st.querySelector('span').textContent = `· opens ${now < o ? 'today' : 'tomorrow'} at ${fmt(hrs(next)[0])}`;
+  }
+})();
+
+// size switch inside a card (does not pour the drink)
+cards.addEventListener('click', e => {
+  const b = e.target.closest('.size button'); if (!b) return;
+  const card = b.closest('.card'), i = +card.dataset.i; size[i] = +b.dataset.size;
+  card.querySelectorAll('.size button').forEach(x => x.classList.toggle('on', x === b));
+  const pr = card.querySelector('.price'); pr.textContent = '$' + DRINKS[i].price[size[i]].toFixed(2);
+  if (window.gsap) gsap.fromTo(pr, {y: -8, opacity: 0}, {y: 0, opacity: 1, duration: .35});
+});
+
+(function(){
+  const root = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap) { root.classList.add('static'); return; }
+  gsap.registerPlugin(ScrollTrigger);
+
+  // smooth, inertial scrolling (falls back to native if the library did not load)
+  let lenis = null;
+  if (window.Lenis && matchMedia('(pointer:fine)').matches) {
+    lenis = new Lenis({lerp: .1, wheelMultiplier: 1});
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // custom cursor: a whipped-cream can. Hold the mouse and drag to pipe cream anywhere;
+  // the cream sticks to the page, then slowly melts away.
+  if (matchMedia('(pointer:fine)').matches) {
+    const can = document.getElementById('can'), hint = document.getElementById('canHint');
+    const cv = document.getElementById('cream'), ctx = cv.getContext('2d');
+    document.documentElement.classList.add('has-cursor');
+    let dpr = 1;
+    const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    fit(); addEventListener('resize', fit);
+
+    const pos = {x: innerWidth / 2, y: innerHeight / 2}, lag = {...pos};
+    let tilt = 22, down = false, last = null, blobs = [], seq = 0, hinted = false;
+    const LIFE = 3200, MELT = 1900, MAX = 1400;
+    // pre-rendered sprites: a soft, top-lit foam ball and a blurred contact shadow (fast to draw many times)
+    const sprite = (size, paint) => { const c = document.createElement('canvas'); c.width = c.height = size; paint(c.getContext('2d'), size); return c; };
+    // airy foam: bright, almost flat centre and a long, see-through falloff so the puffs melt into each other
+    const FOAM = sprite(128, (g, S) => {
+      const gr = g.createRadialGradient(S * .4, S * .36, S * .02, S * .5, S * .5, S * .5);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, '#fffdf9'); gr.addColorStop(.74, 'rgba(247,241,233,.96)');
+      gr.addColorStop(.88, 'rgba(232,222,209,.7)'); gr.addColorStop(1, 'rgba(225,212,196,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    });
+    const SHADE = sprite(96, (g, S) => {
+      const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, 'rgba(18,9,4,.38)'); gr.addColorStop(.6, 'rgba(18,9,4,.14)'); gr.addColorStop(1, 'rgba(18,9,4,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    });
+    const add = (x, y, r, delay = 0) => {
+      blobs.push({x, y: y + scrollY, r: r * (.9 + Math.random() * .2), tw: Math.random() * .6, t: performance.now() + delay, i: seq++});
+      if (blobs.length > MAX) blobs.splice(0, blobs.length - MAX);
+    };
+    let dir = {x: 1, y: 0};
+    function pipe(x, y){
+      if (!last) { add(x, y, 26); last = {x, y}; return; }               // a fat first dollop
+      const dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), n = Math.floor(dist / 6);
+      if (dist > 2) dir = {x: dx / dist, y: dy / dist};
+      for (let k = 1; k <= n; k++) add(last.x + dx * k / n, last.y + dy * k / n, 21 + Math.sin(seq * .45) * 2.5);
+      if (n) last = {x, y};
+    }
+    // lifting the nozzle leaves a little curled peak
+    function peak(){ if (!last) return; for (let k = 1; k <= 5; k++) add(last.x + dir.x * k * 5, last.y + dir.y * k * 5 - k * 3, 19 - k * 3.2); }
+    addEventListener('pointermove', e => { pos.x = e.clientX; pos.y = e.clientY; if (down) pipe(pos.x, pos.y); });
+    addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('a,button,input')) return;
+      down = true; last = null; can.classList.add('down'); document.documentElement.classList.add('drawing');
+      pipe(e.clientX, e.clientY);
+      if (!hinted) { hinted = true; gsap.to(hint, {opacity: 0, duration: .3}); }
+    });
+    const up = () => { if (down) peak(); down = false; last = null; can.classList.remove('down'); document.documentElement.classList.remove('drawing'); };
+    addEventListener('pointerup', up); addEventListener('blur', up);
+    document.addEventListener('pointerleave', () => gsap.to([can, hint], {opacity: 0, duration: .2}));
+    document.addEventListener('pointerenter', () => { gsap.to(can, {opacity: 1, duration: .2}); });
+
+    // a quick hint the first time, so people know they can draw
+    gsap.to(hint, {opacity: 1, duration: .4, delay: 2.2});
+    gsap.to(hint, {opacity: 0, duration: .5, delay: 7, onComplete: () => hinted = true});
+
+    document.addEventListener('pointerover', e => {
+      const act = e.target.closest('a,button,.card');
+      gsap.to(can, {scale: act ? 1.12 : 1, duration: .3});
+    });
+
+    gsap.ticker.add(() => {
+      // the can trails the pointer and sways with the motion; it shakes a little while piping
+      const vx = pos.x - lag.x; lag.x += vx * .35; lag.y += (pos.y - lag.y) * .35;
+      tilt += ((22 + Math.max(-25, Math.min(25, vx * 1.2))) - tilt) * .15;
+      const shake = down ? Math.sin(performance.now() / 22) * 2 : 0;
+      gsap.set(can, {x: lag.x, y: lag.y, rotation: -tilt + shake});
+      gsap.set(hint, {x: lag.x + 24, y: lag.y + 16});
+
+      // cream: each dot of the trail is a star-tip cross-section (a ring of foam lobes around a core),
+      // twisted along the path so the rope gets the spiral ridges of real canned whipped cream
+      const now = performance.now();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+      if (!blobs.length) return;
+      blobs = blobs.filter(b => now - b.t < LIFE + MELT);
+      const vis = [];
+      for (const b of blobs) {
+        const age = now - b.t; if (age < 0) continue;
+        const pop = Math.min(1, age / 140), melt = Math.max(0, (age - LIFE) / MELT);
+        const y = b.y - scrollY + melt * melt * 18; if (y < -70 || y > innerHeight + 70) continue;
+        // it puffs out as it lands, then slumps and spreads a little while melting
+        const puff = 1 + Math.sin(Math.min(1, age / 320) * Math.PI) * .18;
+        vis.push({x: b.x, y, r: b.r * (.35 + .65 * pop) * puff * (1 + melt * .15), a: Math.min(1, 1.25 - melt * 1.25), m: melt, ang: b.i * .55 + b.tw});
+      }
+      // 1. soft contact shadow
+      for (const v of vis) { ctx.globalAlpha = v.a * .8; const R = v.r * 1.7; ctx.drawImage(SHADE, v.x - R + 4, v.y - R + 10, R * 2, R * 2); }
+      // 2. foam: core + 6 lobes per dot; lobes pull in as it melts so the ridges soften
+      const L = 7;
+      for (const v of vis) {
+        ctx.globalAlpha = v.a;
+        const core = v.r * 1.05; ctx.drawImage(FOAM, v.x - core, v.y - core, core * 2, core * 2);
+        const d = v.r * .48 * (1 - v.m * .8), lr = v.r * .64;
+        for (let k = 0; k < L; k++) {
+          const a = v.ang + k * Math.PI * 2 / L, lx = v.x + Math.cos(a) * d, ly = v.y + Math.sin(a) * d * .8 - v.r * .08;
+          ctx.drawImage(FOAM, lx - lr, ly - lr, lr * 2, lr * 2);
+        }
+      }
+      // 3. a few glossy highlights, like light catching fresh cream
+      ctx.fillStyle = '#ffffff';
+      for (let k = 0; k < vis.length; k += 3) {
+        const v = vis[k]; ctx.globalAlpha = v.a * .4 * (1 - v.m);
+        ctx.beginPath(); ctx.arc(v.x - v.r * .34, v.y - v.r * .4, v.r * .16, 0, 7); ctx.fill();
+      }
+      // tiny air bubbles catching light, so it reads as foam rather than paste
+      ctx.fillStyle = 'rgba(190,172,150,1)';
+      for (let k = 1; k < vis.length; k += 2) {
+        const v = vis[k], a = v.ang * 3.1; ctx.globalAlpha = v.a * .22 * (1 - v.m);
+        ctx.beginPath(); ctx.arc(v.x + Math.cos(a) * v.r * .55, v.y + Math.sin(a) * v.r * .45, 1.1, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  // the cup holds all four drinks as stacked layers
+  const cup = document.getElementById('cup');
+  const layers = DRINKS.map((d,i) => { const im = new Image(); im.src = d.img; im.alt = ''; cup.appendChild(im); gsap.set(im, {opacity: i===cur?1:0}); return im; });
+  const BASE = 600;
+
+  // floating ingredients in the hero: [image, left %, top %, size px, rotation]
+  const mob = innerWidth < 900;
+  const F = mob
+    ? [['ing1',4,30,54,-20],['ing2',84,26,60,30],['ing4',80,8,60,-30],['ing5',2,8,54,15],['ing6',86,52,46,40],['ing3',8,56,50,10]]
+    : [['ing4',6,16,120,-25],['ing1',16,58,74,-30],['ing2',86,14,110,35],['ing3',88,52,96,10],['ing5',4,82,96,18],['ing6',92,84,74,-40],['ing1',74,34,52,60],['ing3',22,36,56,-15]];
+  const box = document.getElementById('floaters');
+  const fl = F.map(([src,x,y,s,r],i) => {
+    const wrap = document.createElement('div'); wrap.className = 'floater';
+    Object.assign(wrap.style, {left:x+'%', top:y+'%'}); wrap.style.setProperty('--s', s+'px');
+    const im = new Image(); im.src = `img/${src}.webp`; im.alt = ''; wrap.appendChild(im); box.appendChild(wrap);
+    gsap.set(im, {rotation:r});
+    return {wrap, im, x, r, d: .6 + (i%3)*.35};
+  });
+
+  // intro
+  const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.from(layers[cur], {rotation: -120, scale: .7, opacity: 0, duration: 1.6, ease: 'expo.out'})
+    .to('.hero .rv', {opacity: 1, y: 0, duration: 1, stagger: .08}, .1)
+    .from(fl.map(f=>f.im), {scale: 0, opacity: 0, duration: 1, stagger: .06, ease: 'back.out(1.8)'}, .4)
+    .from('.switch', {opacity: 0, y: 20, duration: .8}, .9);
+  // idle float (on the image), mouse parallax (on the wrapper's x), scroll fly-out (on the box children's y)
+  fl.forEach((f,i) => gsap.to(f.im, {y: 10 + i%3*6, rotation: f.r + (i%2?8:-8), duration: 2.6 + i%4*.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.5}));
+  if (!mob) addEventListener('pointermove', e => {
+    const mx = e.clientX / innerWidth - .5, my = e.clientY / innerHeight - .5;
+    fl.forEach(f => gsap.to(f.im, {x: mx * 50 * f.d, duration: 1.2, ease: 'power2.out', overwrite: false}));
+  });
+  fl.forEach(f => {
+    const dir = f.x < 50 ? -1 : 1;
+    gsap.fromTo(f.wrap, {x: 0, y: 0, opacity: 1}, {x: () => dir * innerWidth * .25 * f.d, y: () => -innerHeight * .5 * f.d, opacity: 0, ease: 'none', immediateRender: false,
+      scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .8, invalidateOnRefresh: true}});
+  });
+
+  // ---- the journey: hero → story → inside → menu card ----
+  const stops = [...document.querySelectorAll('[data-stop]')];
+  const slot = i => i === 3 ? document.getElementById('menuSlot') : stops[i].querySelector('[data-slot]');
+  function raw(i){
+    const r = slot(i).getBoundingClientRect(), t = stops[i].getBoundingClientRect().top;
+    return {x: r.left + r.width/2 - BASE/2, y: r.top - t + r.height/2 - BASE/2, scale: r.width / BASE};
+  }
+  // the cup reaches the menu card when the card sits ~28% from the top of the screen
+  const menuOffset = () => { const s = slot(3).getBoundingClientRect(), t = stops[3].getBoundingClientRect().top; return Math.max(0, (s.top - t) - innerHeight * .28); };
+  const state = i => { const s = raw(i); if (i === 3) s.y -= menuOffset(); return s; };
+
+  // the cup docks at "Our story" and "What's inside": those sections hold still for a while before it moves on
+  stops.slice(1, 3).forEach(s => ScrollTrigger.create({trigger: s, start: 'top top', end: '+=55%', pin: true}));
+  // flights between stops (measured only, the cup is driven by one render loop below so moves never fight)
+  const legs = [1, 2, 3].map(i => ScrollTrigger.create({trigger: stops[i], start: 'top bottom',
+    end: () => i === 3 ? 'top+=' + menuOffset() + ' top' : 'top top'}));
+  // whole turns only, so the handle points right at every stop
+  const turns = [0, 360, 720, 1080];
+  const track = document.getElementById('track');
+  ScrollTrigger.addEventListener('refresh', () => { smooth = scrollY; });
+  const ease = gsap.parseEase('power2.inOut'), lerp = (a, b, t) => a + (b - a) * t;
+  let smooth = scrollY;
+  function render(){
+    smooth = lenis ? scrollY : smooth + (scrollY - smooth) * .18;
+    if (Math.abs(scrollY - smooth) < .5) smooth = scrollY;
+    let from = 0, t = 0;
+    for (let k = 0; k < legs.length; k++) {
+      const L = legs[k];
+      if (smooth >= L.end) { from = k + 1; t = 0; continue; }
+      if (smooth > L.start) { from = k; t = ease((smooth - L.start) / (L.end - L.start)); }
+      break;
+    }
+    const A = state(from), B = state(Math.min(from + 1, 3));
+    gsap.set(cup, {x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), scale: lerp(A.scale, B.scale, t), rotation: lerp(turns[from], turns[Math.min(from + 1, 3)], t)});
+    // after landing in the menu card, the cup travels up with the page
+    gsap.set(track, {y: -Math.max(0, smooth - legs[2].end)});
+  }
+  gsap.ticker.add(render);
+
+  // "Order ahead": magnetic pull, glow that follows the pointer, live wait time
+  const order = document.getElementById('order');
+  if (matchMedia('(pointer:fine)').matches) {
+    addEventListener('pointermove', e => {
+      const r = order.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy, near = Math.hypot(dx, dy) < 110;
+      gsap.to(order, {x: near ? dx * .22 : 0, y: near ? dy * .3 : 0, duration: .5, ease: 'power3.out', overwrite: 'auto'});
+      order.style.setProperty('--mx', (e.clientX - r.left) + 'px'); order.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  }
+  const eta = document.getElementById('eta'); let wait = 4;
+  setInterval(() => {
+    wait = Math.max(2, Math.min(7, wait + (Math.random() < .5 ? -1 : 1)));
+    gsap.to(eta, {y: -8, opacity: 0, duration: .25, onComplete: () => { eta.textContent = `~${wait} min`; gsap.fromTo(eta, {y: 8, opacity: 0}, {y: 0, opacity: 1, duration: .3}); }});
+  }, 9000);
+
+  // smooth anchor links (CSS smooth scrolling fights ScrollTrigger's refresh)
+  document.querySelectorAll('a[href^="#"]').forEach(l => l.addEventListener('click', e => {
+    const h = l.getAttribute('href'); const t = h.length > 1 && document.querySelector(h); if (!t) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(t, {duration: 1.6}); else scrollTo({top: t.getBoundingClientRect().top + scrollY, behavior: 'smooth'});
+  }));
+
+  // ---- drink switcher: turns the cup like a dial ----
+  const now = document.getElementById('now'), dots = document.getElementById('dots');
+  dots.innerHTML = DRINKS.map((_,i)=>`<i class="${i===cur?'on':''}"></i>`).join('');
+  let busy = false, timer;
+  function show(next, dir){
+    if (busy || next === cur) return; busy = true;
+    const a = layers[cur], b = layers[next]; cur = next; gsap.killTweensOf([a, b]); layers.forEach(l => { if (l !== a && l !== b) gsap.set(l, {opacity: 0}); });
+    gsap.timeline({onComplete: () => busy = false})
+      .to(a, {rotation: -dir * 120, scale: .85, opacity: 0, duration: .7, ease: 'power3.in'})
+      .fromTo(b, {rotation: dir * 120, scale: .85, opacity: 0}, {rotation: 0, scale: 1, opacity: 1, duration: .9, ease: 'power3.out'}, .3);
+    now.textContent = DRINKS[cur].name;
+    gsap.fromTo(now, {y: 8, opacity: 0}, {y: 0, opacity: 1, duration: .5, delay: .3});
+    [...dots.children].forEach((d,i) => d.classList.toggle('on', i===cur));
+    renderCards();
+  }
+  const step = dir => show((cur + dir + DRINKS.length) % DRINKS.length, dir);
+  function auto(){ clearInterval(timer); timer = setInterval(() => { if (scrollY < innerHeight * .4) step(1); }, 4500); }
+  document.getElementById('next').onclick = () => { step(1); auto(); };
+  document.getElementById('prev').onclick = () => { step(-1); auto(); };
+  auto();
+  cards.addEventListener('click', e => { if (e.target.closest('.size')) return; const c = e.target.closest('.card'); if (c && !c.classList.contains('main')) { show(+c.dataset.i, 1); auto(); } });
+
+  // "What's inside": dashed lines tie each promise to the cup
+  const feats = [...document.querySelectorAll('.feat > div')];
+  const svg = document.getElementById('links'), grid = document.getElementById('insideGrid');
+  function drawLinks(){
+    if (innerWidth < 900) { svg.innerHTML = ''; return; }
+    const g = grid.getBoundingClientRect(), c = grid.querySelector('.slot').getBoundingClientRect();
+    const cx = c.left + c.width/2 - g.left, cy = c.top + c.height/2 - g.top, R = c.width/2 * 1.06;
+    svg.setAttribute('viewBox', `0 0 ${g.width} ${g.height}`);
+    svg.innerHTML = feats.map(f => {
+      const r = f.querySelector('img').getBoundingClientRect();
+      const left = r.left + r.width/2 < cx + g.left;
+      const x1 = (left ? r.right + 10 : r.left - 10) - g.left, y1 = r.top + r.height/2 - g.top;
+      const a = Math.atan2(y1 - cy, x1 - cx), x2 = cx + Math.cos(a) * R, y2 = cy + Math.sin(a) * R;
+      const mx = (x1 + x2) / 2;
+      return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/><circle cx="${x2}" cy="${y2}" r="3.5"/>`;
+    }).join('');
+  }
+  ScrollTrigger.addEventListener('refresh', drawLinks);
+  drawLinks();
+  // lines grow out from the cup as the section scrolls in, then the dashes keep flowing
+  gsap.fromTo(svg, {clipPath: 'inset(0% 50% 0% 50%)'}, {clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+    scrollTrigger: {trigger: '#inside', start: 'top 70%', end: 'top 5%', scrub: true}});
+  const flow = {o: 0};
+  gsap.to(flow, {o: -20, duration: 1.6, repeat: -1, ease: 'none', onUpdate: () => svg.style.setProperty('--flow', flow.o)});
+
+  // reveals
+  gsap.utils.toArray('section:not(.hero) .rv').forEach(el => gsap.to(el, {opacity: 1, y: 0, duration: .9, ease: 'power3.out', scrollTrigger: {trigger: el, start: 'top 88%'}}));
+  gsap.from('.badge', {scale: 0, opacity: 0, duration: .7, ease: 'back.out(2)', scrollTrigger: {trigger: '.plate', start: 'top 50%'}});
+
+  // keep the resting position right after fonts/images change the layout
+  ScrollTrigger.addEventListener('refresh', () => { if (scrollY < 5) gsap.set(cup, state(0)); });
+  document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener('load', () => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
