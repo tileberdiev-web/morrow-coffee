@@ -645,28 +645,35 @@ cards.addEventListener('click', e => {
   const state = i => { const s = raw(i); if (i === 3) s.y -= menuOffset(); return s; };
 
   // the cup docks at "Our story" and "What's inside": those sections hold still for a while before it moves on
-  stops.slice(1, 3).forEach(s => ScrollTrigger.create({trigger: s, start: 'top top', end: '+=55%', pin: true}));
+  // phones: sections are taller than the screen, so the hold is shorter and the next flight starts right after it
+  const phone = matchMedia('(max-width:900px)');
+  const pins = stops.slice(1, 3).map(s => ScrollTrigger.create({trigger: s, start: 'top top', end: () => phone.matches ? '+=20%' : '+=55%', pin: true}));
   // flights between stops (measured only, the cup is driven by one render loop below so moves never fight)
-  const legs = [1, 2, 3].map(i => ScrollTrigger.create({trigger: stops[i], start: 'top bottom',
+  const legs = [1, 2, 3].map(i => ScrollTrigger.create({trigger: stops[i], start: () => phone.matches && i > 1 ? pins[i - 2].end : 'top bottom',
     end: () => i === 3 ? 'top+=' + menuOffset() + ' top' : 'top top'}));
   // whole turns only, so the handle points right at every stop
-  const turns = [0, 360, 720, 1080];
+  const TURNS = [0, 360, 720, 1080], TURNS_PHONE = [0, 360, 720, 1440];   // the last flight is twice as long on phones
   const track = document.getElementById('track');
   ScrollTrigger.addEventListener('refresh', () => { smooth = scrollY; });
-  const ease = gsap.parseEase('power2.inOut'), lerp = (a, b, t) => a + (b - a) * t;
+  const ease = gsap.parseEase('power2.inOut'), easeMove = gsap.parseEase('sine.inOut'), easeSpin = gsap.parseEase('sine.out'), lerp = (a, b, t) => a + (b - a) * t;
   let smooth = scrollY;
   function render(){
     smooth = lenis ? scrollY : smooth + (scrollY - smooth) * .18;
     if (Math.abs(scrollY - smooth) < .5) smooth = scrollY;
-    let from = 0, t = 0;
+    let from = 0, t = 0, spin = 0;
     for (let k = 0; k < legs.length; k++) {
       const L = legs[k];
-      if (smooth >= L.end) { from = k + 1; t = 0; continue; }
-      if (smooth > L.start) { from = k; t = ease((smooth - L.start) / (L.end - L.start)); }
+      if (smooth >= L.end) { from = k + 1; t = spin = 0; continue; }
+      if (smooth > L.start) {
+        from = k; const p = (smooth - L.start) / (L.end - L.start);
+        // phones: turning begins with the very first pixel of scroll
+        if (phone.matches) { t = easeMove(p); spin = easeSpin(p); } else t = spin = ease(p);
+      }
       break;
     }
+    const turns = phone.matches ? TURNS_PHONE : TURNS;
     const A = state(from), B = state(Math.min(from + 1, 3));
-    gsap.set(cup, {x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), scale: lerp(A.scale, B.scale, t), rotation: lerp(turns[from], turns[Math.min(from + 1, 3)], t)});
+    gsap.set(cup, {x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), scale: lerp(A.scale, B.scale, t), rotation: lerp(turns[from], turns[Math.min(from + 1, 3)], spin)});
     // after landing in the menu card, the cup travels up with the page
     gsap.set(track, {y: -Math.max(0, smooth - legs[2].end)});
   }
